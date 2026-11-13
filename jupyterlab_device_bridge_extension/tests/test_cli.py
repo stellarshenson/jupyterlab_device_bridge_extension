@@ -2295,7 +2295,7 @@ async def test_acc_cli_211_the_tool_probe_starts_its_uploader_through_run(
     marker = tmp_path / "tool-environment"
     probe_tools("avrdude", f'echo "$LD_PRELOAD" > "{marker}"\n'
                            f'echo "$JUPYTERLAB_DEVICE_SHIM_DIR" >> "{marker}"\n'
-                           'echo "1e950f"')
+                           'echo "0x1e,0x95,0xf"')
     await attach_serial(fake_tab)
 
     outcome = await cli_run("probe", "avr", SERIAL_NAME)
@@ -2313,7 +2313,7 @@ async def test_acc_cli_211_a_tool_probe_that_does_not_identify_the_board_exits_1
     await attach_serial(fake_tab)
 
     missing = await cli_run("probe", "avr", SERIAL_NAME)
-    probe_tools("avrdude", 'echo "deadbe"')
+    probe_tools("avrdude", 'echo "0xde,0xad,0xbe"')
     wrong = await cli_run("probe", "avr", SERIAL_NAME)
     wrong_json = await cli_run("probe", "avr", SERIAL_NAME, "--json")
     probe_tools("avrdude", 'echo "avrdude: initialization failed, rc=-1"\nexit 1')

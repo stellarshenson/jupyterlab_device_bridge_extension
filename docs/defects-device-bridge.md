@@ -233,6 +233,22 @@ The jupyterlab-device command, its help texts, the README and the agent skill
   - repro: pm-tools list docs/acc-crit-device-bridge.md --category BOARD against README line 20
   - log: 2026-11-13T10:33:23Z @kj added
   - log: 2026-11-13T17:58:24Z @kj closed
+- [x] `DEF-CLI-36-AVR-SIGNATURE` **probe avr cannot read the signature its own command prints** - MEDIUM; probe avr asks avrdude for -U signature:r:-:h, which prints 0x1e,0x95,0x0f; the parser reads only the avrdude 6.3/7.0 status line or a line of six bare hex digits, so with avrdude 8.0 a healthy Uno is reported as 'avrdude read no signature'
+  - evidence: _signature returns 1e950f for 0x1e,0x95,0xf and 0x1e,0x95,0x0f; pytest ACC-CLI-211 stubs print the :h form (0x1e,0x95,0xf and 0xde,0xad,0xbe); pytest 614 green at 1.0.87; no avrdude binary was run
+  - test-tags: UNIT
+  - repro: python -c "from jupyterlab_device_bridge_extension.probe import _signature; print(_signature('0x1e,0x95,0xf'))" prints None
+  - root-cause: 2026-11-13T18:37:07Z @kj the fallback regex of _signature in probe.py matches a line of six bare hex digits, a form avrdude never prints; the :h file format is three comma-separated 0x bytes
+  - log: 2026-11-13T18:37:07Z @kj added
+  - log: 2026-11-13T18:53:25Z @kj edited test-tags added "UNIT"
+  - log: 2026-11-13T18:53:26Z @kj closed
+- [x] `DEF-CLI-37-STM32-PARITY` **probe stm32 puts 8N1 on the wire** - MEDIUM; probe stm32 and the upload line it prints start stm32flash with -m 8n1 under run --device; the shim passes that format to the port, so the port is reopened without parity and the STM32 bootloader, which needs 8E1, does not answer
+  - evidence: probe.py: -m 8n1 removed from _tool_command and _upload_command, help and docs/design.md agree; the shim passing a tool-set 8E1 is pytest ACC-SHIM-34; pytest 614 green at 1.0.87; no STM32 board was used
+  - test-tags: UNIT, MANUAL
+  - repro: probe stm32 on a port with the STM32 bootloader config: details.command holds -m 8n1
+  - root-cause: 2026-11-13T18:37:14Z @kj _tool_command and _upload_command in probe.py add -m 8n1, the plain form for a pty without the shim; under the shim the tool's own format replaces the port's parity
+  - log: 2026-11-13T18:37:14Z @kj added
+  - log: 2026-11-13T18:53:25Z @kj edited test-tags added "UNIT, MANUAL"
+  - log: 2026-11-13T18:53:25Z @kj closed
 
 ## Continuous integration `CI`
 
@@ -276,6 +292,15 @@ USB descriptors and the operations on a USB device
   - log: 2026-10-17T16:24:58Z @kj added
   - log: 2026-10-17T16:41:34Z @kj edited test-tags "UNIT" -> "UNIT, FUNCTIONAL"
   - log: 2026-10-17T16:49:30Z @kj closed
+- [x] `DEF-USB-35-SERIAL-NUL` **request usb is denied for a granted device whose serial number ends with NUL** - MEDIUM; a USB device granted through a request notification is answered 'The browser does not list the granted device' when Chrome returns its serial number with a trailing NUL; request usb exits 1 although the user granted
+  - evidence: Jest worker.spec.ts case 'a request whose serial number ends with NUL, as Chrome returns it, is answered with the name of the granted device' fails without the change (NotFoundError) and passes with it; Jest 303 green at 1.0.87
+  - test-tags: UNIT
+  - repro: Jest worker.spec.ts: rescan request whose serialNumber ends with NUL for the granted simulated device
+  - root-cause: 2026-11-13T18:37:07Z @kj answerRequest in src/worker.ts compares the stored serial number, which addUsb strips with descriptorText, with the request's serial number as model.ts sends it, NUL included
+  - log: 2026-11-13T18:37:07Z @kj added
+  - log: 2026-11-13T18:53:25Z @kj edited test-tags added "UNIT"
+  - log: 2026-11-13T18:53:25Z @kj closed
+  - log: 2026-11-13T18:53:34Z @kj edited evidence "Jest worker.spec.ts 'ACC-USB-48 DEF-USB-35 a request whose serial number ends with NUL' fails without the change (NotFoundError) and passes with it; Jest 303 green at 1.0.87" -> "Jest worker.spec.ts case 'a request whose serial number ends with NUL, as Chrome returns it, is answered with the name of the granted device' fails without the change (NotFoundError) and passes with it; Jest 303 green at 1.0.87"
 
 ## Serial terminal `TERM`
 

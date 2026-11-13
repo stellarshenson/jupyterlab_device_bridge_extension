@@ -1889,6 +1889,23 @@ describe('device requests', () => {
     ]);
   });
 
+  it('ACC-USB-48 DEF-USB-35 a request whose serial number ends with NUL, as Chrome returns it, is answered with the name of the granted device', async () => {
+    const all = rig();
+    await connect(all);
+    all.usb.dialog = new SimUsbDevice({ serialNumber: 'SIM0001\0' });
+    await all.usb.requestDevice({ filters: [] });
+
+    all.scope.post({
+      type: 'rescan',
+      request: { ...PROBE_REQUEST, serialNumber: 'SIM0001\0' }
+    });
+    await tick();
+
+    expect(all.server.sent('request-result')).toEqual([
+      { type: 'request-result', id: 'request-1', ok: true, name: PROBE_NAME }
+    ]);
+  });
+
   it('ACC-USB-48 a request for a device this tab already holds is answered with its name at once', async () => {
     const { server, scope } = await withDevice();
 

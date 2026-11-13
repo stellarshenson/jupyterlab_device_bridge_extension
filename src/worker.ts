@@ -961,7 +961,7 @@ export function workerMain(scope: IWorkerScope): void {
         entry.kind === request.kind &&
         entry.ids.vendorId === request.vendorId &&
         entry.ids.productId === request.productId &&
-        entry.ids.serialNumber === request.serialNumber
+        entry.ids.serialNumber === descriptorText(request.serialNumber)
     );
     // Of several devices with these ids, the picked one is the one not attached yet.
     const entry = matches.find(match => match.claim !== 'held') || matches[0];

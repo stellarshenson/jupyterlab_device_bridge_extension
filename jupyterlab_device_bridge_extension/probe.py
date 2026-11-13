@@ -134,8 +134,8 @@ def _tool_command(probe: str, path: str) -> list[str]:
         return ["avrdude", "-c", "arduino", "-p", "atmega328p", "-b", "115200",
                 "-P", path, "-U", "signature:r:-:h"]
     if probe == "stm32":
-        # The pty carries no parity, so stm32flash is told 8n1 and does not set 8e1.
-        return ["stm32flash", "-b", "115200", "-m", "8n1", path]
+        # No -m: stm32flash sets its default 8e1 and the shim passes it to the port.
+        return ["stm32flash", "-b", "115200", path]
     return ["esptool", "--port", path, "chip-id"]
 
 
@@ -146,7 +146,7 @@ def _upload_command(probe: str, record: dict) -> str:
         return (f"{PROG} run --device {name} -- avrdude -c arduino -p atmega328p "
                 f"-b 115200 -P {path} -U flash:w:firmware.hex:i")
     if probe == "stm32":
-        return (f"{PROG} run --device {name} -- stm32flash -b 115200 -m 8n1 "
+        return (f"{PROG} run --device {name} -- stm32flash -b 115200 "
                 f"-w firmware.bin -v -g 0x0 {path}")
     return f"{PROG} run --device {name} -- esptool --port {path} write-flash 0x0 firmware.bin"
 
@@ -169,9 +169,12 @@ def _missing_tool(record: dict, probe: str) -> dict:
 def _signature(output: str) -> str | None:
     """The AVR signature in avrdude's output, as six lowercase hexadecimal digits."""
     match = re.search(r"Device signature = (?:0x)?([0-9a-fA-F]{6})", output)
-    if match is None:
-        match = re.search(r"(?m)^\s*([0-9a-fA-F]{6})\s*$", output)
-    return match.group(1).lower() if match else None
+    if match is not None:
+        return match.group(1).lower()
+    # What `-U signature:r:-:h` prints: three bytes, the last as 0xf or 0x0f.
+    byte = r"0x([0-9a-fA-F]{1,2})"
+    match = re.search(rf"(?m)^\s*{byte},{byte},{byte}\s*$", output)
+    return "".join(digits.zfill(2) for digits in match.groups()).lower() if match else None
 
 
 def _avr(record: dict, status: int, output: str, details: dict) -> dict:
@@ -417,10 +420,10 @@ Exit status: 0 an ATmega328P signature was read, 1 it was not, 2 wrong arguments
   jupyterlab-device probe avr tty-2341-0043 --json
 """),
         ("stm32", "read the device id of the STM32 bootloader with stm32flash", """
-Starts stm32flash with `-b 115200 -m 8n1` and the port's path, through
-`jupyterlab-device run --device`. The mode is 8n1 because the virtual serial device
-carries no parity; the STM32 bootloader itself answers 8e1, which the bridge cannot
-pass. BOOT0 must be high at reset and the board restarted to enter the bootloader.
+Starts stm32flash with `-b 115200` and the port's path, through
+`jupyterlab-device run --device`. stm32flash sets even parity (8e1) itself, which
+the STM32 bootloader needs, and the preload shim passes it to the port.
+BOOT0 must be high at reset and the board restarted to enter the bootloader.
 On an answer the next step is the upload form of the port; stm32flash must be on
 PATH.
 
