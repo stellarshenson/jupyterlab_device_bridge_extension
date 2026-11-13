@@ -17,7 +17,7 @@ board → Windows driver → Chrome tab (Web Serial, WebUSB) → WebSocket → J
 ```
 
 > [!IMPORTANT]
-> The extension is tested against simulated devices in the browser. No test used a physical board. The criteria that need a board are open in [docs/acc-crit-device-bridge.md](docs/acc-crit-device-bridge.md).
+> The automated tests run against simulated devices in the browser. Three criteria were closed on manual runs with an ESP32, an ESP32-C3 and an ESP8266: upload with esptool, upload with PlatformIO and the board's output in the monitor. The criteria for the other boards were rejected, because no such board was available. [docs/acc-crit-device-bridge.md](docs/acc-crit-device-bridge.md) holds each one under Physical boards.
 
 The Devices panel with a serial port and a USB device, and a device shell: a lab terminal whose shell runs with the preload shim. The serial port and the USB device in both pictures are simulated in the browser, and the three upload tools that the banner names are empty stand-in programs:
 

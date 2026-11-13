@@ -747,7 +747,10 @@ async function editSettings(
   if (result.button.label === 'Delete config') {
     const applied = body.applied();
     if (!applied) {
-      Notification.emit('The port uses no saved config to delete', 'warning');
+      // Without `autoClose` the lab displays no toast.
+      Notification.emit('The port uses no saved config to delete', 'warning', {
+        autoClose: false
+      });
       return;
     }
     try {

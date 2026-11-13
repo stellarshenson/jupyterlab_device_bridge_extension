@@ -2251,6 +2251,23 @@ describe('DeviceBridgePanel: the Settings dialog of a serial row', () => {
     ).toBeUndefined();
   });
 
+  it('DEF-PANEL-32 Delete config on a port that uses no saved config raises a warning toast and deletes nothing', async () => {
+    const all = await labWithConfigs();
+    emit.mockClear();
+
+    const dialog = await openSettings(all, UNO_NAME);
+    await dialog.close('Delete config');
+
+    expect(emit.mock.calls).toEqual([
+      [
+        'The port uses no saved config to delete',
+        'warning',
+        { autoClose: false }
+      ]
+    ]);
+    expect(all.deleted).toEqual([]);
+  });
+
   it('ACC-PROF-207 the Serial and USB header has the help link, and each click asks for the help document', async () => {
     const all = await labWithConfigs();
     const help = action(all.panel.node, 'settings-help');

@@ -952,6 +952,8 @@ describe('plugin: device requests', () => {
     expect(options.actions.map((a: { label: string }) => a.label)).toEqual([
       'Grant'
     ]);
+    // DEF-PANEL-33: the lab builds the default button for an action without a type.
+    expect(options.actions[0].displayType).toBeUndefined();
 
     // The table of pending requests comes again, with a second request.
     await request(all, PORT_REQUEST);

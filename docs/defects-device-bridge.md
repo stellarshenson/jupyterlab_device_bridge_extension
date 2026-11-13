@@ -162,6 +162,18 @@ What the user sees and clicks in the lab
   - test-tags: FUNCTIONAL
   - log: 2026-10-18T14:46:19Z @kj added
   - log: 2026-10-18T16:34:03Z @kj closed: fixed
+- [x] `DEF-PANEL-32-DELETE-SILENT` **Delete config on a port without a saved config shows nothing** - MINOR; Delete config in the Settings dialog of a port that uses a system config or Custom closes the dialog and shows no toast: the warning is emitted without autoClose, which the lab only adds to its list
+  - evidence: Jest panel.spec.ts 'DEF-PANEL-32 Delete config on a port that uses no saved config raises a warning toast and deletes nothing' passes; emit gets { autoClose: false }; Jest 302 green
+  - root-cause: 2026-11-13T17:58:23Z @kj Notification.emit in editSettings of src/panel.ts had no autoClose option; the lab shows a toast only when the option is given
+  - repro: open Settings of a port on a system config, press Delete config: the dialog closes, no toast
+  - log: 2026-11-13T10:33:22Z @kj added
+  - log: 2026-11-13T17:58:23Z @kj closed
+- [x] `DEF-PANEL-33-GRANT-ACCENT` **Grant button of the request notification is an accent button** - MINOR; the Grant action of a device request notification is built with displayType accent; the owner's standing rule is the default button, as jupyterlab-notify builds it
+  - evidence: displayType line removed from src/index.ts; Jest index.spec.ts asserts actions[0].displayType undefined; Jest 302 green
+  - root-cause: 2026-11-13T17:58:23Z @kj the Grant action in src/index.ts set displayType accent
+  - repro: jupyterlab-device request serial --reason x: the toast shows a blue Grant button
+  - log: 2026-11-13T10:33:22Z @kj added
+  - log: 2026-11-13T17:58:23Z @kj closed
 
 ## Command line and agent documents `CLI`
 
@@ -209,6 +221,18 @@ The jupyterlab-device command, its help texts, the README and the agent skill
   - root-cause: 2026-10-17T15:08:41Z @kj DeviceBridgeClient._server_list() takes the first line of jupyter server list --json and ignores JUPYTERHUB_SERVICE_PREFIX and JUPYTERHUB_SERVICE_URL, which name the lab's own server.
   - log: 2026-10-17T15:08:41Z @kj added
   - log: 2026-10-17T15:47:27Z @kj closed: fixed in client._server_list per the notifications extension rule
+- [x] `DEF-CLI-31-CLOSED-PIPE` **Closed pipe ends the CLI with a traceback** - MINOR; a command whose stdout reader ends first, as in monitor read --follow piped to grep -m1 or list --json piped to head, ends with a Python BrokenPipeError traceback and status 1; an agent reads 10 traceback lines for a normal pipeline
+  - evidence: pytest test_cli.py test_def_cli_31_a_reader_that_ends_first_ends_the_command_with_status_0_and_no_traceback passes: status 0, no Traceback on stderr; pytest 614 green
+  - root-cause: 2026-11-13T17:58:24Z @kj main() in cli.py caught UsageError, DeviceBridgeError and KeyboardInterrupt only; BrokenPipeError from print reached the interpreter, and its flush at exit raised again
+  - repro: list --json with more than 64 KB of output piped to head -1: stderr holds BrokenPipeError, status 1
+  - log: 2026-11-13T10:33:22Z @kj added
+  - log: 2026-11-13T17:58:24Z @kj closed
+- [x] `DEF-CLI-34-README-BOARDS` **README says no physical board was tested and the board criteria are open** - MINOR; README line 20 says no test used a physical board and the board criteria are open; the tracker holds ACC-BOARD-102, 103 and 186 closed on manual ESP32 and ESP8266 runs and the other 8 rejected, none open
+  - evidence: README line 20 now states: automated tests use simulated devices, three criteria closed on manual ESP32, ESP32-C3 and ESP8266 runs, the others rejected; matches pm-tools list --category BOARD (3 closed, 8 rejected)
+  - root-cause: 2026-11-13T17:58:24Z @kj README line 20 was written before the manual ESP runs closed ACC-BOARD-102, 103 and 186 and was not updated
+  - repro: pm-tools list docs/acc-crit-device-bridge.md --category BOARD against README line 20
+  - log: 2026-11-13T10:33:23Z @kj added
+  - log: 2026-11-13T17:58:24Z @kj closed
 
 ## Continuous integration `CI`
 

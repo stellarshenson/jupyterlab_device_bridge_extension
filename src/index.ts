@@ -705,7 +705,6 @@ const plugin: JupyterFrontEndPlugin<void> = {
                 label: 'Grant',
                 caption:
                   'Choose the device in the dialog of the browser and attach it',
-                displayType: 'accent',
                 callback: () => grantRequest(request.id)
               }
             ]

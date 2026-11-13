@@ -19,6 +19,7 @@ import pty
 import re
 import shlex
 import struct
+import subprocess
 import sys
 import termios
 import time
@@ -2511,3 +2512,35 @@ async def test_acc_cli_213_probe_baud_puts_the_port_back_when_no_rate_is_readabl
     # The tab sends no stats, so every field of the record is the pre-probe one.
     assert record(tab) == before
     assert tab.settings[SERIAL_NAME] == before["settings"]
+
+
+# The CLI with a bridge that lists more devices than a pipe holds, so `list --json` still
+# writes when the reader of its standard output ends.
+PIPE_CLOSED = """
+import sys
+from jupyterlab_device_bridge_extension import cli
+
+class Bridge:
+    def __init__(self, program=None):
+        pass
+
+    def devices(self):
+        return {"serial": [], "usb": [{"name": "usb-%d" % n, "text": "x" * 200} for n in range(2000)]}
+
+cli.DeviceBridgeClient = Bridge
+raise SystemExit(cli.main(["list", "--json"]))
+"""
+
+
+def test_def_cli_31_a_reader_that_ends_first_ends_the_command_with_status_0_and_no_traceback():
+    """DEF-CLI-31 a command whose pipe the reader closed, as `| head -1` does, ends quietly."""
+    child = subprocess.Popen([sys.executable, "-c", PIPE_CLOSED],
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    assert child.stdout.read(1) == b"{"
+    child.stdout.close()
+    err = child.stderr.read().decode()
+    child.stderr.close()
+
+    assert child.wait(timeout=30) == 0
+    assert "BrokenPipeError" not in err
+    assert "Traceback" not in err
