@@ -2,6 +2,13 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## [1.0.88] - 2026-11-14
+
+### Fixed
+
+- Probe stm32 without -m 8n1, read the avrdude :h signature, match a USB serial number without its NUL
+- End quietly on a closed pipe, show the delete warning, use the default Grant button
+
 ## [1.0.85] - 2026-10-31
 
 ### Changed
