@@ -249,6 +249,13 @@ The jupyterlab-device command, its help texts, the README and the agent skill
   - log: 2026-11-13T18:37:14Z @kj added
   - log: 2026-11-13T18:53:25Z @kj edited test-tags added "UNIT, MANUAL"
   - log: 2026-11-13T18:53:25Z @kj closed
+- [x] `DEF-CLI-38-STALE-PATH` **Instruction file points at the removed passkey extension path** - MINOR; .claude/CLAUDE.md lists /home/lab/workspace/private/jupyterlab/jupyterlab_passkey_extension in its sibling reference designs after that directory was renamed to jupyterlab_vault_extension; every agent that follows the instructions reads a path that does not exist
+  - evidence: the sibling reference in .claude/CLAUDE.md now names /home/lab/workspace/private/jupyterlab/jupyterlab_vault_extension; grep finds no jupyterlab_passkey_extension in that file
+  - repro: grep jupyterlab_passkey_extension .claude/CLAUDE.md: the sibling reference list names the removed directory
+  - test-tags: MANUAL
+  - root-cause: 2026-12-03T12:27:53Z @kj the instruction file was written before jupyterlab_passkey_extension was renamed to jupyterlab_vault_extension and was not updated in the rename sweep
+  - log: 2026-12-03T12:27:53Z @kj added
+  - log: 2026-12-03T12:27:58Z @kj closed
 
 ## Continuous integration `CI`
 

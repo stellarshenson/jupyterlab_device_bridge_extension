@@ -44,7 +44,7 @@ Read their README, `docs/`, Python package and `src/` before designing:
 
 - `/home/lab/workspace/private/jupyterlab/jupyterlab_voice_capture_extension` - browser microphone
   to a server-side FIFO (`routes.py`, `sink.py`, `cli.py`)
-- `/home/lab/workspace/private/jupyterlab/jupyterlab_passkey_extension` - a local program asks, the
+- `/home/lab/workspace/private/jupyterlab/jupyterlab_vault_extension` - a local program asks, the
   browser tab acts, the result returns (`relay.py`, `routes.py`, `cli.py`, README section "Working
   with an AI agent")
 
