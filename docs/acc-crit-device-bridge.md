@@ -1742,6 +1742,12 @@ The jupyterlab-device CLI, its help, the agent skill, the README
   - log: 2026-10-23T07:07:55Z @kj edited text "`jupyterlab-device shell` starts the shell with `SHLVL=3`, forced over the caller value, so an interactive fish raises it to 4 and skips the image banner shown at SHLVL 3 or below; `DISABLE_MOTD` is not set; `run` leaves `SHLVL` unchanged" -> "`jupyterlab-device shell` starts the shell with `SHLVL=3`, forced over the caller value, so an interactive fish raises it to 4 and skips the image banner shown at SHLVL 3 or below; `run` leaves `SHLVL` unchanged"; test "pytest test_cli.py: the reporting shell sees SHLVL=3 and no DISABLE_MOTD; a run of a stand-in program keeps the caller SHLVL" -> "pytest test_cli.py: the reporting shell sees SHLVL=3; a run of a stand-in program keeps the caller SHLVL"
   - log: 2026-10-23T10:26:14Z @kj since test 144 no longer reads SHLVL, the SHLVL mutation fails test_acc_cli_259 only
   - log: 2026-10-23T10:59:09Z @kj edited evidence "pytest test_cli.py::test_acc_cli_259_the_device_shell_sets_shlvl passed: shell saw shlvl 3 with SHLVL=1 from the caller and no DISABLE_MOTD, run kept SHLVL 1; make test exit 0: Jest 4 suites 300 passed, pytest 614 passed 1 skipped, auth gate passed; mutation removing the SHLVL line from cli.py failed acc_cli_259 (shlvl 1 against 3) and both acc_cli_144 shim cases, restored code 3 passed; fish -i line counts SHLVL=3: 0, SHLVL=1: 5; logs/device-shell-shlvl-make-test.log, -mutation.log, -restored.log, -fish.log" -> "test_acc_cli_259_the_device_shell_sets_shlvl passes: the device shell sees SHLVL=3 with the caller at 1, run keeps 1; removing the SHLVL line from cli.py fails it; fish -i printed 0 lines at SHLVL=3 and 5 at SHLVL=1 (logs/device-shell-shlvl-fish.log); make test green"
+- [x] `ACC-CLI-261-SIBLING-REFS` **Instruction files name only existing sibling projects** - LOW; the reference list in .claude/CLAUDE.md and docs/brief.md names jupyterlab_vault_extension and jupyterlab_audio_extension and every other entry, and no entry names a removed folder
+  - evidence: commits 140b216 and 1132c655; defects DEF-CLI-38 and DEF-CLI-39; grep of .claude/CLAUDE.md and docs/brief.md finds no jupyterlab_passkey_extension and no jupyterlab_voice_capture_extension
+  - test: grep over .claude/CLAUDE.md and docs/brief.md finds no jupyterlab_passkey_extension and no jupyterlab_voice_capture_extension
+  - test-tags: MANUAL
+  - log: 2026-12-03T12:50:21Z @kj added
+  - log: 2026-12-03T12:50:23Z @kj closed
 
 ## Grants, authentication and ownership `SEC`
 
