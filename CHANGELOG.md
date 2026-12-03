@@ -2,6 +2,13 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## [1.0.89] - 2026-12-03
+
+### Changed
+
+- Point the sibling reference designs in `.claude/CLAUDE.md` and `docs/brief.md` at the renamed `jupyterlab_vault_extension` and `jupyterlab_audio_extension` folders
+- Detach the vault project reference from the instructions, and describe the client's own server and token discovery in place of the passkey extension's
+
 ## [1.0.88] - 2026-11-14
 
 ### Fixed
