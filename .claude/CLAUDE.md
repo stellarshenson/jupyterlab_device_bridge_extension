@@ -42,7 +42,7 @@ the tests without hardware and the limits of the first version. Read it before a
 **Reference designs** - two siblings already bridge a browser capability to terminal programs.
 Read their README, `docs/`, Python package and `src/` before designing:
 
-- `/home/lab/workspace/private/jupyterlab/jupyterlab_voice_capture_extension` - browser microphone
+- `/home/lab/workspace/private/jupyterlab/jupyterlab_audio_extension` - browser microphone
   to a server-side FIFO (`routes.py`, `sink.py`, `cli.py`)
 - `/home/lab/workspace/private/jupyterlab/jupyterlab_vault_extension` - a local program asks, the
   browser tab acts, the result returns (`relay.py`, `routes.py`, `cli.py`, README section "Working
@@ -81,7 +81,7 @@ architecture changes.
 - **CLI and client** (Python, same package)
   - `cli.py` - `jupyterlab-device`, the one console script; its `--help` is written for agents
   - `client.py` - `DeviceBridgeClient`, `SerialDevice`, `UsbDevice`, `DeviceBridgeError`; finds the
-    server and its token as the passkey extension does; importing it needs the package and with it
+    server and its token as jupyterlab_vault_extension does; importing it needs the package and with it
     `jupyter_server`
   - `pyusb_backend.py` - `get_backend()` and `install()`; the only module that imports pyusb
   - `shim_build.py`, `shim/devshim.c` - the preload shim: the C source ships in the wheel and is

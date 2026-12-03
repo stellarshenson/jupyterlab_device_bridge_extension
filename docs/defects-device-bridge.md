@@ -256,6 +256,13 @@ The jupyterlab-device command, its help texts, the README and the agent skill
   - root-cause: 2026-12-03T12:27:53Z @kj the instruction file was written before jupyterlab_passkey_extension was renamed to jupyterlab_vault_extension and was not updated in the rename sweep
   - log: 2026-12-03T12:27:53Z @kj added
   - log: 2026-12-03T12:27:58Z @kj closed
+- [x] `DEF-CLI-39-RESIDUAL-REFS` **Instruction chain keeps stale passkey and voice capture references** - MINOR; the instruction chain still named the removed jupyterlab_passkey_extension folder in docs/brief.md and the renamed jupyterlab_voice_capture_extension in both docs/brief.md and .claude/CLAUDE.md after the first sweep; every agent that follows the brief or the instruction file reads a path that does not exist
+  - evidence: docs/brief.md:19 now names ../jupyterlab_audio_extension and docs/brief.md:20 ../jupyterlab_vault_extension; .claude/CLAUDE.md:45 now names /home/lab/workspace/private/jupyterlab/jupyterlab_audio_extension and .claude/CLAUDE.md:84 says jupyterlab_vault_extension; grep finds no jupyterlab_passkey_extension, passkey extension or jupyterlab_voice_capture_extension in either file
+  - repro: grep jupyterlab_passkey_extension docs/brief.md and grep 'as the passkey extension does' .claude/CLAUDE.md; grep jupyterlab_voice_capture_extension docs/brief.md .claude/CLAUDE.md: all four hits remain after the first sweep
+  - test-tags: MANUAL
+  - root-cause: 2026-12-03T12:39:28Z @kj the first sweep corrected only the passkey sibling path in .claude/CLAUDE.md and left docs/brief.md and the prose reference unswept; the voice capture rename to jupyterlab_audio_extension was not swept in either file
+  - log: 2026-12-03T12:39:28Z @kj added
+  - log: 2026-12-03T12:39:30Z @kj closed: fixed: four literal replacements point the remaining sibling references at jupyterlab_audio_extension and jupyterlab_vault_extension
 
 ## Continuous integration `CI`
 
