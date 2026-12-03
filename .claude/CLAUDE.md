@@ -39,14 +39,11 @@ board → Windows driver → Chrome tab (Web Serial, WebUSB) → WebSocket → J
 the statements that are from knowledge and not tested, the required behaviour, the constraints,
 the tests without hardware and the limits of the first version. Read it before any design or code.
 
-**Reference designs** - two siblings already bridge a browser capability to terminal programs.
-Read their README, `docs/`, Python package and `src/` before designing:
+**Reference designs** - a sibling already bridges a browser capability to terminal programs.
+Read its README, `docs/`, Python package and `src/` before designing:
 
 - `/home/lab/workspace/private/jupyterlab/jupyterlab_audio_extension` - browser microphone
   to a server-side FIFO (`routes.py`, `sink.py`, `cli.py`)
-- `/home/lab/workspace/private/jupyterlab/jupyterlab_vault_extension` - a local program asks, the
-  browser tab acts, the result returns (`relay.py`, `routes.py`, `cli.py`, README section "Working
-  with an AI agent")
 
 **The three parts the brief requires**: a frontend plugin (panel, status bar item, Web Serial and
 WebUSB, the byte path in a dedicated Web Worker), a server extension (websocket from the tab, one
@@ -80,8 +77,11 @@ architecture changes.
     (`@tornado.web.authenticated`), under `jupyterlab-device-bridge-extension/`
 - **CLI and client** (Python, same package)
   - `cli.py` - `jupyterlab-device`, the one console script; its `--help` is written for agents
-  - `client.py` - `DeviceBridgeClient`, `SerialDevice`, `UsbDevice`, `DeviceBridgeError`; finds the
-    server and its token as jupyterlab_vault_extension does; importing it needs the package and with it
+  - `client.py` - `DeviceBridgeClient`, `SerialDevice`, `UsbDevice`, `DeviceBridgeError`; finds its
+    server in `jupyter server list --json` by pid on this process's parent chain or by
+    `JUPYTERHUB_SERVICE_PREFIX` (`_server_list`), builds the loopback address from that record
+    (`_base_url`), takes the hub token first, then the listed token, then `JUPYTER_TOKEN` (`_token`),
+    and sends through an opener without proxies; importing it needs the package and with it
     `jupyter_server`
   - `pyusb_backend.py` - `get_backend()` and `install()`; the only module that imports pyusb
   - `shim_build.py`, `shim/devshim.c` - the preload shim: the C source ships in the wheel and is

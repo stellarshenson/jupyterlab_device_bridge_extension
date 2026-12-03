@@ -14,10 +14,9 @@ The container has no access to the hardware. The browser has it, after the user 
 
 ## Read first
 
-Two extensions in this folder already bridge a browser capability to terminal programs. This extension repeats their three parts (frontend plugin, server extension, CLI). Read their README, `docs/`, the Python package and `src/` before you design:
+One extension in this folder already bridges a browser capability to terminal programs. This extension repeats its three parts (frontend plugin, server extension, CLI). Read its README, `docs/`, the Python package and `src/` before you design:
 
 - `../jupyterlab_audio_extension` - browser microphone → server-side FIFO (`routes.py`, `sink.py`, `cli.py`)
-- `../jupyterlab_vault_extension` - a local program asks, the browser tab acts, the result returns to the program (`relay.py`, `routes.py`, `cli.py`, README section "Working with an AI agent")
 
 ## Facts tested in this container
 
